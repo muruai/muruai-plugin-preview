@@ -245,6 +245,226 @@
       }
     },
     {
+      "name": "add_pages",
+      "title": "새 쪽 여러 장 한 번에 붙이기",
+      "description": "새 쪽을 여러 장 한 번에 자료 끝에 붙입니다(최대 20장, 크레딧 없음). 저장과 백업은 한 번입니다. 자료를 여러 장 직접 만들 때는 한 장씩 edit_document로 놓지 말고 이 도구로 한꺼번에 보내세요. 쪽마다 elements에 글 상자(text)·그림(image)·도형(shape)을 x·y·w·h(px)로 적습니다(한 쪽에 150개까지). 세로 쪽은 가로 794 × 세로 1123, 가로 쪽(orientation horizontal)은 가로 1123 × 세로 794이고 모든 요소는 쪽 안에 있어야 합니다. 뒤에 적은 요소가 위에 그려지니 배경 띠·칸 같은 도형을 먼저, 글과 그림을 나중에 적으세요. 요소에는 자기 종류의 값만 넣습니다. 칸 안의 글은 shape에 text를 넣지 말고 그 shape 뒤에 같은 자리로 text 요소를 따로 적으세요. 글 상자는 크기가 그대로라 글이 많으면 넘치니 글씨 크기와 상자 높이를 넉넉히 잡으세요. 직접 올린 그림은 upload_image(placement editable_pages)의 uploadedImages에서 해당 값을 골라 image 요소의 uploadedImage에 넣으세요. 그림 은행은 search_images가 준 pictureId를 씁니다. 둘 중 하나를 넣으면 상자 가운데 비율을 유지해 놓고, 둘 다 빼면 빈 그림 칸을 만듭니다. 붙인 뒤 check_overflow에 결과의 새 쪽 번호를 모두 넣어 한 번에 확인하고, 넘친 글만 edit_document로 고치세요. 한 자료는 200쪽까지, 한 번에 서로 다른 그림 300개·업로드 준비 번호 10개·약 244KB까지 보낼 수 있어요. 넘으면 쪽을 나눠 보내세요. 연결된 본인 계정의 일반 자료에 붙입니다. 붙이기 전 모습은 버전으로 남습니다.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "description": "문서 ID(list_documents가 보여 준 값)"
+          },
+          "pages": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orientation": {
+                  "description": "쪽 방향. 기본 vertical(세로)",
+                  "type": "string",
+                  "enum": [
+                    "vertical",
+                    "horizontal"
+                  ]
+                },
+                "background": {
+                  "description": "쪽 배경색. 빼면 흰 쪽",
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "elements": {
+                  "minItems": 1,
+                  "maxItems": 150,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "text",
+                          "image",
+                          "shape"
+                        ],
+                        "description": "text: 글 상자 / image: 그림(pictureId나 uploadedImage, 둘 다 빼면 빈 그림 칸) / shape: 네모·둥근 네모·동그라미"
+                      },
+                      "x": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 20000,
+                        "description": "왼쪽 위 가로 위치(px, 쪽 왼쪽이 0)"
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 20000,
+                        "description": "왼쪽 위 세로 위치(px, 쪽 위가 0)"
+                      },
+                      "w": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 20000,
+                        "description": "너비(px)"
+                      },
+                      "h": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 20000,
+                        "description": "높이(px)"
+                      },
+                      "text": {
+                        "description": "text: 넣을 글(줄바꿈 가능)",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 10000
+                      },
+                      "fontFamily": {
+                        "description": "text: 글씨체 이름(웹 글꼴 목록의 이름)",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "fontSize": {
+                        "description": "text: 글씨 크기(px). 기본 32",
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 400
+                      },
+                      "bold": {
+                        "description": "text: 굵게",
+                        "type": "boolean"
+                      },
+                      "italic": {
+                        "description": "text: 기울임",
+                        "type": "boolean"
+                      },
+                      "underline": {
+                        "description": "text: 밑줄",
+                        "type": "boolean"
+                      },
+                      "color": {
+                        "description": "text: 글씨 색. 기본 #111827",
+                        "type": "string",
+                        "pattern": "^#[0-9A-Fa-f]{6}$"
+                      },
+                      "align": {
+                        "description": "text: 가로 정렬. 기본 left",
+                        "type": "string",
+                        "enum": [
+                          "left",
+                          "center",
+                          "right",
+                          "justify"
+                        ]
+                      },
+                      "valign": {
+                        "description": "text: 세로 정렬. 기본 top",
+                        "type": "string",
+                        "enum": [
+                          "top",
+                          "middle",
+                          "bottom"
+                        ]
+                      },
+                      "lineHeight": {
+                        "description": "text: 줄 간격 배수(예: 1.4)",
+                        "type": "number",
+                        "minimum": 0.5,
+                        "maximum": 5
+                      },
+                      "pictureId": {
+                        "description": "image: search_images가 보여 준 그림 id. 그림은 상자 안에 비율대로 가운데 놓인다",
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "uploadedImage": {
+                        "description": "image: 이 자료에 직접 올린 그림. pictureId와 하나만 선택",
+                        "type": "object",
+                        "properties": {
+                          "sessionId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+                            "description": "upload_image에서 placement를 editable_pages로 골라 받은 준비 번호"
+                          },
+                          "index": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10,
+                            "description": "준비 번호 안에서 그림을 올린 순서(1부터)"
+                          }
+                        },
+                        "required": [
+                          "sessionId",
+                          "index"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "shape": {
+                        "description": "shape: 모양. 기본 roundRect",
+                        "type": "string",
+                        "enum": [
+                          "rect",
+                          "roundRect",
+                          "ellipse"
+                        ]
+                      },
+                      "fill": {
+                        "description": "shape: 채움색. 기본 #FFFFFF",
+                        "type": "string",
+                        "pattern": "^#[0-9A-Fa-f]{6}$"
+                      },
+                      "borderColor": {
+                        "description": "shape: 테두리 색. 빼면 테두리 없음",
+                        "type": "string",
+                        "pattern": "^#[0-9A-Fa-f]{6}$"
+                      },
+                      "borderWidth": {
+                        "description": "shape: 테두리 두께(px). 기본 2",
+                        "type": "number",
+                        "minimum": 0.5,
+                        "maximum": 40
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "x",
+                      "y",
+                      "w",
+                      "h"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "쪽에 놓을 요소. 뒤에 적은 요소가 위에 그려진다"
+                }
+              },
+              "required": [
+                "elements"
+              ],
+              "additionalProperties": false
+            },
+            "description": "붙일 쪽 목록(순서대로 자료 끝에 붙음)"
+          },
+          "expectedPageCount": {
+            "description": "붙이기 직전의 쪽 수. uploadedImage를 쓰면 필수. 새 빈 자료는 0. 쪽 수가 다르면 다시 붙이지 않음",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "documentId",
+          "pages"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "create_document",
       "title": "빈 자료 만들기",
       "description": "이름만 있는 빈 자료를 만듭니다(아직 쪽 없음). 쪽은 edit_document의 page(action add)로 더할 수 있고, 웹에서 열면 첫 쪽이 생깁니다. 기존 자료를 틀로 쓰려면 copy_document를 쓰세요.",
@@ -257,11 +477,17 @@
             "minLength": 1,
             "maxLength": 60,
             "description": "자료 이름"
+          },
+          "requestId": {
+            "description": "같은 생성 요청을 다시 보낼 때 재사용할 요청 번호(UUID v4)",
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
           }
         },
         "required": [
           "title"
-        ]
+        ],
+        "additionalProperties": false
       }
     },
     {
@@ -651,7 +877,7 @@
     {
       "name": "upload_image",
       "title": "그림 올릴 준비",
-      "description": "선생님 PC에 있는 그림(AI 도구가 만든 그림 포함)을 자료에 넣을 준비를 합니다(크레딧 없음). 그림마다 터미널에서 실행할 업로드 명령(curl)을 주니, 파일 경로만 바꿔 실행해 무루아이 저장소에 직접 올린 뒤 import_uploaded_images로 넣으세요. page를 빼면 그림마다 한 쪽씩 자료 끝에 붙고(일반 자료만), page를 주면 그 쪽의 첫 그림을 바꿉니다(그림 1장). elementId를 주면 그 요소(그림 칸·그림·AAC·감정 카드) 하나의 그림만 바꾸고, 빈 그림 칸도 채웁니다(그림 1장). png·jpg·webp, 10MB 이하. 명령은 인터넷이 필요해 샌드박스에서 막히면 샌드박스 밖 실행 허용을 요청하세요. 터미널이 없거나 명령이 막히면 결과의 웹 올리기 링크를 선생님에게 주세요(선생님이 웹에서 직접 올림). 명령은 10분, 준비 번호는 1시간 동안 쓸 수 있고, 명령 시간이 지나면 sessionId만 넣어 다시 받습니다.",
+      "description": "선생님 PC에 있는 그림(AI 도구가 만든 그림 포함)을 자료에 넣을 준비를 합니다(크레딧 없음). 그림마다 터미널에서 실행할 업로드 명령(curl)을 주니, 파일 경로만 바꿔 실행해 무루아이 저장소에 직접 올리세요. 일반 그림 넣기는 import_uploaded_images로 마칩니다. 글·도형과 함께 배치할 그림은 placement에 editable_pages를 넣고, 올린 뒤 add_pages의 image 요소에 uploadedImages 값을 사용하세요. 기본 방식은 그림마다 한 쪽씩 자료 끝에 붙입니다(일반 자료만). page를 주면 그 쪽의 첫 그림을 바꿉니다(그림 1장). elementId를 주면 그 요소(그림 칸·그림·AAC·감정 카드) 하나의 그림만 바꾸고, 빈 그림 칸도 채웁니다(그림 1장). png·jpg·webp, 10MB 이하. 명령은 인터넷이 필요해 샌드박스에서 막히면 샌드박스 밖 실행 허용을 요청하세요. 터미널이 없거나 명령이 막히면 결과의 웹 올리기 링크를 선생님에게 주세요(선생님이 웹에서 직접 올림). 명령은 10분, 준비 번호는 1시간 동안 쓸 수 있고, 명령 시간이 지나면 sessionId만 넣어 다시 받습니다.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -667,8 +893,13 @@
             "minimum": 1,
             "maximum": 10
           },
+          "placement": {
+            "description": "올린 그림을 add_pages로 쪽 안에 배치할 때 editable_pages",
+            "type": "string",
+            "const": "editable_pages"
+          },
           "page": {
-            "description": "그림을 바꿀 쪽 번호. 빼면 새 쪽으로 붙입니다",
+            "description": "그림을 바꿀 쪽 번호. editable_pages에서는 비웁니다",
             "type": "integer",
             "minimum": 1,
             "maximum": 500
@@ -684,7 +915,8 @@
             "type": "string",
             "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
           }
-        }
+        },
+        "additionalProperties": false
       }
     },
     {
@@ -953,7 +1185,7 @@
     {
       "name": "plugin_update",
       "title": "무루아이 플러그인 업데이트",
-      "description": "최신 무루아이 플러그인 버전은 0.4.0입니다. 무루아이 플러그인 스킬(muruai)을 읽었는데 본문에 `플러그인 버전:` 줄이 없으면 옛 버전이고, 줄이 있어도 0.4.0보다 낮으면 옛 버전입니다. 옛 버전이면 선생님 요청을 마친 뒤 대화마다 한 번 이 tool을 부르고, 돌려받은 명령을 실행한 다음 업데이트했다고 선생님에게 알립니다. 버전 줄이 0.4.0 이상이면 부르지 않습니다. 플러그인 스킬 없이 MCP 주소만 등록한 경우에도 부르지 않습니다(크레딧 없음).",
+      "description": "최신 무루아이 플러그인 버전은 0.4.1입니다. 무루아이 플러그인 스킬(muruai)을 읽었는데 본문에 `플러그인 버전:` 줄이 없으면 옛 버전이고, 줄이 있어도 0.4.0보다 낮으면 옛 버전입니다. 옛 버전이면 선생님 요청을 마친 뒤 대화마다 한 번 이 tool을 부르고, 돌려받은 명령을 실행한 다음 업데이트했다고 선생님에게 알립니다. 버전 줄이 0.4.0 이상이면 부르지 않습니다. 플러그인 스킬 없이 MCP 주소만 등록한 경우에도 부르지 않습니다(크레딧 없음).",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",

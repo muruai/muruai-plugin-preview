@@ -5,7 +5,7 @@ description: 무루아이(muruai.com) 자료를 찾고, 고치고, 만들 때 �
 
 # 무루아이
 
-플러그인 버전: 0.4.0
+플러그인 버전: 0.4.1
 
 위 줄은 이 플러그인의 설치 버전이다. 무루아이 tool에 `plugin_update`가 보이면 무루아이가 알려 주는 최신 버전과 비교해, 이 버전이 더 낮을 때만 9장대로 업데이트한다.
 
@@ -126,9 +126,11 @@ description: 무루아이(muruai.com) 자료를 찾고, 고치고, 만들 때 �
 6. 장면 그림처럼 그림 은행에 없는 그림은 `edit_image`(크레딧)로 바꾸므로 3장의 규칙대로 확인받는다.
 7. 다 고치면 `export_pdf`로 결과를 보여 준다.
 
-## 7. 선생님 그림 넣기
+## 7. 파일로 편집형 자료 만들기와 그림 넣기
 
-`upload_image`(올릴 준비와 그림마다 curl 명령) → 터미널에서 명령 실행 → `import_uploaded_images`. 그림 칸 하나에 넣으려면 `upload_image`에 그 요소 ID(`elementId`)를 준다. 빈 자리에 새로 놓으려면 `edit_document`의 `add_image`를 `pictureId` 없이 불러 빈 그림 칸을 먼저 놓고, 결과의 새 요소 ID를 `elementId`에 준다. 명령은 인터넷이 필요해 샌드박스에서 막힐 수 있다. 막히면 선생님에게 샌드박스 밖 실행 허용을 요청한다. 터미널이 없거나 명령이 승인되지 않으면 결과의 웹 올리기 링크를 선생님에게 주고, 선생님이 올렸다고 하면 `import_uploaded_images`를 부른다. 자세한 내용: [references/images.md](references/images.md)
+- **PDF나 이미지에서 편집형 자료를 만들 때**는 코덱스에서 파일을 읽고 글·도형·그림을 분리한다. `create_document`로 연결된 선생님 계정에 빈 자료를 만들고 필요한 그림만 `upload_image`의 `placement: "editable_pages"`로 올린다. 올린 그림은 `add_pages`에서 글·도형과 함께 배치한다. 쪽을 붙이기 전에 `expectedPageCount`에 현재 쪽 수를 넣는다. 자세한 순서는 [편집형 자료 저장](references/images.md#파일로-편집형-자료-저장)을 따른다.
+- **그림만 새 쪽으로 넣거나 기존 그림을 바꿀 때**는 `upload_image`로 올린 뒤 `import_uploaded_images`를 부른다. 기존 그림 칸 하나는 `elementId`를 준다. 새 자리에 놓을 때는 `edit_document`의 `add_image`로 빈 그림 칸을 만든 뒤 그 요소 ID를 쓴다.
+- 터미널에서 올리기 어려우면 결과의 웹 올리기 링크를 선생님에게 전달한다. 선생님이 올렸다고 하면 `upload_image` 결과의 다음 단계대로 이어 간다. [업로드 안내](references/images.md)
 
 ## 8. 개인정보
 
